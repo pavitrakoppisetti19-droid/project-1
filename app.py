@@ -2,20 +2,20 @@ import streamlit as st
 import pickle
 import numpy as np
 
-# Load saved model and encoders
+# Load trained model and encoders
 model = pickle.load(open("model.pkl", "rb"))
 mood_encoder = pickle.load(open("mood_encoder.pkl", "rb"))
 aesthetic_encoder = pickle.load(open("aesthetic_encoder.pkl", "rb"))
 
-# Title
+# App Title
 st.title("👗 Aesthetic Outfit Forecaster")
 
 st.write("Predict clothing aesthetic based on weather and mood")
 
-# Sidebar inputs
+# Sidebar Inputs
 st.sidebar.header("User Input")
 
-# Temperature slider (using age as proxy)
+# Temperature Slider
 temperature = st.sidebar.slider(
     "Temperature (Cold → Hot)",
     min_value=0,
@@ -23,7 +23,7 @@ temperature = st.sidebar.slider(
     value=25
 )
 
-# Mood dropdown (using class_name)
+# Mood Dropdown
 mood = st.sidebar.selectbox(
     "Select Mood / Style",
     mood_encoder.classes_
@@ -32,28 +32,47 @@ mood = st.sidebar.selectbox(
 # Encode mood
 mood_encoded = mood_encoder.transform([mood])[0]
 
-# Prediction button
+# Prediction Button
 if st.sidebar.button("Predict Outfit"):
 
+    # Prepare input
     input_data = np.array([[temperature, mood_encoded]])
 
+    # Model prediction
     prediction = model.predict(input_data)
 
+    # Decode prediction
     result = aesthetic_encoder.inverse_transform(prediction)[0]
 
+    # Display Result
     st.subheader("Recommended Outfit Aesthetic")
-
     st.success(result)
 
-    # Optional aesthetic images
+    # Outfit Images
     if result.lower() == "dresses":
-        st.image("https://i.imgur.com/8zQZ6Fq.jpg")
+        st.image(
+            "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446",
+            caption="Recommended Style: Dresses",
+            width=400
+        )
 
     elif result.lower() == "tops":
-        st.image("https://i.imgur.com/7pG6F9B.jpg")
+        st.image(
+            "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab",
+            caption="Recommended Style: Tops",
+            width=400
+        )
 
     elif result.lower() == "bottoms":
-        st.image("https://i.imgur.com/l9Q8P8h.jpg")
+        st.image(
+            "https://images.unsplash.com/photo-1593030761757-71fae45fa0e7",
+            caption="Recommended Style: Bottoms",
+            width=400
+        )
 
     elif result.lower() == "jackets":
-        st.image("https://i.imgur.com/8U4M9yF.jpg")
+        st.image(
+            "https://images.unsplash.com/photo-1542060748-10c28b62716f",
+            caption="Recommended Style: Jackets",
+            width=400
+        )
